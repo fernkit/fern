@@ -80,6 +80,7 @@ void RowWidget::arrangeChildren() {
     }
     
     int currentX = startX;
+    bool filledChild = false;
     
     for (auto& child : children_) {
         auto expanded = std::dynamic_pointer_cast<ExpandedWidget>(child);
@@ -98,20 +99,26 @@ void RowWidget::arrangeChildren() {
             childWidth = child->getWidth() > 0 ? child->getWidth() : 0;
         }
 
+        // A child without a height of its own fills the row, and keeps filling
+        // it when the row is resized
+        int childHeight = child->getHeight();
+        if (childHeight <= 0 || childHeight == filledHeight_) {
+            childHeight = height_;
+            filledChild = true;
+        }
+
         int childY = y_;
         switch (crossAxisAlignment_) {
             case CrossAxisAlignment::Start:
                 childY = y_;
                 break;
             case CrossAxisAlignment::Center:
-                if (child->getHeight() > 0 && child->getHeight() < height_) {
-                    childY = y_ + (height_ - child->getHeight()) / 2;
+                if (childHeight < height_) {
+                    childY = y_ + (height_ - childHeight) / 2;
                 }
                 break;
             case CrossAxisAlignment::End:
-                if (child->getHeight() > 0) {
-                    childY = y_ + height_ - child->getHeight();
-                }
+                childY = y_ + height_ - childHeight;
                 break;
             case CrossAxisAlignment::Stretch:
                 childY = y_;
@@ -122,13 +129,15 @@ void RowWidget::arrangeChildren() {
 
         if (crossAxisAlignment_ == CrossAxisAlignment::Stretch) {
             child->resize(childWidth, height_);
-        } else if (child->getHeight() <= 0) {
-            child->resize(childWidth, height_);
         } else {
-            child->resize(childWidth, child->getHeight());
+            child->resize(childWidth, childHeight);
         }
 
         currentX += childWidth + spacing;
+    }
+    
+    if (filledChild) {
+        filledHeight_ = height_;
     }
 }
 

@@ -5,9 +5,8 @@
 
 namespace Fern {
     namespace DrawText {
-        void drawChar(char c, int x, int y, int scale, uint32_t color) {
-            if (!globalCanvas) return;
-            
+        // Position of a character in SIMPLE_FONT, or -1 if the font does not have it
+        static int getCharIndex(char c) {
             int char_index = -1;
             
             if (c >= 'A' && c <= 'Z') {
@@ -28,10 +27,26 @@ namespace Fern {
                     case ')': char_index = 68; break;  // )
                     case '.': char_index = 69; break;  // .
                     case '!': char_index = 70; break;  // !
-                    default: return; // Unsupported character
+                    case ',': char_index = 71; break;  // ,
+                    case ':': char_index = 72; break;  // :
+                    case '%': char_index = 73; break;  // %
+                    case '?': char_index = 74; break;  // ?
+                    case '\'': char_index = 75; break; // '
+                    default: break; // Unsupported character
                 }
             }
             
+            return char_index;
+        }
+        
+        int getCharWidth(char c, int scale) {
+            return (getCharIndex(c) == -1 ? 4 : 8) * scale;
+        }
+        
+        void drawChar(char c, int x, int y, int scale, uint32_t color) {
+            if (!globalCanvas) return;
+            
+            int char_index = getCharIndex(c);
             if (char_index == -1) return;
             
             for (int row = 0; row < 8; row++) {
@@ -61,17 +76,7 @@ namespace Fern {
         void drawText(const char* text, int x, int y, int scale, uint32_t color) {
             int cursor_x = x;
             for (const char* p = text; *p != '\0'; p++) {
-                if (*p == ' ') {
-                    cursor_x += 4 * scale;
-                    continue;
-                } else if ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z') || (*p >= '0' && *p <= '9')) {
-                    drawChar(*p, cursor_x, y, scale, color);
-                    cursor_x += 8 * scale;
-                } else if (*p == '+' || *p == '-' || *p == '*' || *p == '/' || *p == '=' || 
-                          *p == '(' || *p == ')' || *p == '.' || *p == '!') {
-                    drawChar(*p, cursor_x, y, scale, color);
-                    cursor_x += 8 * scale;
-                } else if ((unsigned char)*p == 0xC3 && p[1] != '\0') {
+                if ((unsigned char)*p == 0xC3 && p[1] != '\0') {
                     // Handle UTF-8 encoded symbols
                     unsigned char second = (unsigned char)p[1];
                     if (second == 0x97) { // ×
@@ -87,8 +92,9 @@ namespace Fern {
                         p++; // Skip the second byte
                     }
                 } else {
-                    // For other unsupported characters, just add some space
-                    cursor_x += 4 * scale;
+                    // Spaces and unsupported characters draw nothing and only add space
+                    drawChar(*p, cursor_x, y, scale, color);
+                    cursor_x += getCharWidth(*p, scale);
                 }
             }
         }

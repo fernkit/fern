@@ -72,6 +72,12 @@ namespace Fern
          */
         void addWidget(std::shared_ptr<Widget> widget){
              widgets_.push_back(widget);
+             
+             // A responsive widget without a size, such as Center(child), fills the window
+             auto responsiveWidget = dynamic_cast<ResponsiveWidget*>(widget.get());
+             if (responsiveWidget && widget->getWidth() == 0 && widget->getHeight() == 0) {
+                 responsiveWidget->onWindowResize(getWidth(), getHeight());
+             }
         }
 
         /**

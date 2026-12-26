@@ -149,6 +149,9 @@ namespace Fern {
      * @endcode
      */
     class CenterWidget : public LayoutWidget, public ResponsiveWidget {
+    private:
+        int filledWidth_ = 0;   ///< Width given to a child that had none
+        int filledHeight_ = 0;  ///< Height given to a child that had none
     public:
         /**
          * @brief Construct a new Center Widget
@@ -201,6 +204,7 @@ namespace Fern {
     private:
         MainAxisAlignment mainAxisAlignment_ = MainAxisAlignment::Start;   ///< Vertical alignment
         CrossAxisAlignment crossAxisAlignment_ = CrossAxisAlignment::Center; ///< Horizontal alignment
+        int filledWidth_ = 0;  ///< Width given to children that had none
     public:
         /**
          * @brief Construct a new Column Widget
@@ -269,6 +273,7 @@ namespace Fern {
     private:
         MainAxisAlignment mainAxisAlignment_ = MainAxisAlignment::Start;   ///< Horizontal alignment
         CrossAxisAlignment crossAxisAlignment_ = CrossAxisAlignment::Center; ///< Vertical alignment
+        int filledHeight_ = 0;  ///< Height given to children that had none
     public:
         /**
          * @brief Construct a new Row Widget

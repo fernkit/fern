@@ -128,6 +128,15 @@ namespace Fern {
     void setDrawCallback(std::function<void()> callback);
 
     /**
+     * @brief Check whether a draw callback is set
+     * 
+     * Programs without a draw callback never clear the canvas between frames.
+     * 
+     * @return true if setDrawCallback was called with a callback
+     */
+    bool hasDrawCallback();
+
+    /**
      * @brief Set the window resize callback function
      * 
      * Sets the function that will be called when the window is resized.

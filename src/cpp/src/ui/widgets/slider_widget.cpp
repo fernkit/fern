@@ -1,3 +1,4 @@
+#include "../../../include/fern/fern.hpp"
 #include "../../../include/fern/ui/widgets/slider_widget.hpp"
 #include "../../../include/fern/core/widget_manager.hpp"
 #include "../../../include/fern/graphics/primitives.hpp"
@@ -10,7 +11,6 @@ namespace Fern {
     SliderWidget::SliderWidget(const SliderConfig& config)
         : config_(config), currentValue_(config.getInitialValue()) {
         setPosition(config.getX(), config.getY());
-        resize(config.getWidth(), config.getHeight());
         clampValue();
     }
     
@@ -19,15 +19,19 @@ namespace Fern {
         const int trackHeight = config_.getHeight() / 3;
         const int trackY = y_ + (config_.getHeight() - trackHeight) / 2;
         
-        // Clear the entire widget area first to prevent overpainting
-        // Include extra space for thumb at extremes
-        int thumbRadius = style.getThumbRadius();
-        int clearX = x_ - thumbRadius;
-        int clearWidth = config_.getWidth() + thumbRadius * 2;
-        if (style.getShowValue()) {
-            clearWidth += 60; // Extra space for value text
+        // Without a draw callback nothing clears the canvas between frames, so
+        // clear the widget area here to avoid trails. With one, leave the
+        // background as the program drew it.
+        if (!hasDrawCallback()) {
+            // Include extra space for thumb at extremes
+            int thumbRadius = style.getThumbRadius();
+            int clearX = x_ - thumbRadius;
+            int clearWidth = config_.getWidth() + thumbRadius * 2;
+            if (style.getShowValue()) {
+                clearWidth += 60; // Extra space for value text
+            }
+            Draw::rect(clearX, y_, clearWidth, config_.getHeight(), 0x00000000); // Transparent background
         }
-        Draw::rect(clearX, y_, clearWidth, config_.getHeight(), 0x00000000); // Transparent background
         
         // Draw track background
         Draw::rect(x_, trackY, config_.getWidth(), trackHeight, style.getTrackColor());
@@ -170,7 +174,9 @@ namespace Fern {
     }
     
     void SliderWidget::resize(int width, int height) {
-        config_.setSize(width, height);
+        // getWidth() includes the space for the value text, so take it off again
+        int textSpace = config_.getStyle().getShowValue() ? 50 : 0;
+        config_.setSize(std::max(0, width - textSpace), height);
     }
     
     // Factory function

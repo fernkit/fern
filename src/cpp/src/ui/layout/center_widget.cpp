@@ -10,6 +10,8 @@ CenterWidget::CenterWidget(int x, int y, int width, int height)
 void CenterWidget::add(std::shared_ptr<Widget> child) {
     children_.clear();
     children_.push_back(child);
+    filledWidth_ = 0;
+    filledHeight_ = 0;
     arrangeChildren();
 }
 
@@ -18,13 +20,15 @@ void CenterWidget::arrangeChildren() {
     
     auto& child = children_[0];
     
-    if (child->getWidth() <= 0 || child->getHeight() <= 0) {
-        if (width_ > 0 && child->getWidth() <= 0) {
-            child->resize(width_, child->getHeight());
-        }
-        if (height_ > 0 && child->getHeight() <= 0) {
-            child->resize(child->getWidth(), height_);
-        }
+    // A child without a size of its own fills this widget, and keeps filling it
+    // when this widget is resized
+    if (width_ > 0 && (child->getWidth() <= 0 || child->getWidth() == filledWidth_)) {
+        child->resize(width_, child->getHeight());
+        filledWidth_ = width_;
+    }
+    if (height_ > 0 && (child->getHeight() <= 0 || child->getHeight() == filledHeight_)) {
+        child->resize(child->getWidth(), height_);
+        filledHeight_ = height_;
     }
     
     int childX = x_;

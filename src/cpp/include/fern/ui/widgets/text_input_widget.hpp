@@ -43,11 +43,11 @@ namespace Fern {
          * black text, and medium font size suitable for bitmap fonts.
          */
         TextInputStyle() 
-            : backgroundColor_(0xFFFFFF)    // White
-            , borderColor_(0x888888)        // Gray  
-            , focusBorderColor_(0x0066CC)   // Blue
-            , textColor_(0x000000)          // Black
-            , cursorColor_(0x000000)        // Black
+            : backgroundColor_(0xFFFFFFFF)    // White
+            , borderColor_(0xFF888888)        // Gray  
+            , focusBorderColor_(0xFF0066CC)   // Blue
+            , textColor_(0xFF000000)          // Black
+            , cursorColor_(0xFF000000)        // Black
             , borderWidth_(1)
             , padding_(4)
             , fontSize_(2)                  // Good size for bitmap font

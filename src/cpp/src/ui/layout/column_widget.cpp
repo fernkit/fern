@@ -96,6 +96,7 @@ void ColumnWidget::arrangeChildren() {
     }
     
     int currentY = startY;
+    bool filledChild = false;
     
     for (auto& child : children_) {
         auto expanded = std::dynamic_pointer_cast<ExpandedWidget>(child);
@@ -115,6 +116,14 @@ void ColumnWidget::arrangeChildren() {
             childHeight = child->getHeight() > 0 ? child->getHeight() : 40; // Default 40px height
         }
         
+        // A child without a width of its own fills the column, and keeps filling
+        // it when the column is resized
+        int childWidth = child->getWidth();
+        if (childWidth <= 0 || childWidth == filledWidth_) {
+            childWidth = width_;
+            filledChild = true;
+        }
+        
         int childX = x_;
         switch (crossAxisAlignment_) {
             case CrossAxisAlignment::Start:
@@ -122,15 +131,13 @@ void ColumnWidget::arrangeChildren() {
                 break;
                 
             case CrossAxisAlignment::Center:
-                if (child->getWidth() > 0 && child->getWidth() < width_) {
-                    childX = x_ + (width_ - child->getWidth()) / 2;
+                if (childWidth < width_) {
+                    childX = x_ + (width_ - childWidth) / 2;
                 }
                 break;
                 
             case CrossAxisAlignment::End:
-                if (child->getWidth() > 0) {
-                    childX = x_ + width_ - child->getWidth();
-                }
+                childX = x_ + width_ - childWidth;
                 break;
                 
             case CrossAxisAlignment::Stretch:
@@ -142,14 +149,26 @@ void ColumnWidget::arrangeChildren() {
         
         if (crossAxisAlignment_ == CrossAxisAlignment::Stretch) {
             child->resize(width_, childHeight);
-        } else if (child->getWidth() <= 0) {
-            child->resize(width_, childHeight);
         } else {
-            child->resize(child->getWidth(), childHeight);
+            child->resize(childWidth, childHeight);
         }
         
         currentY += childHeight + spacingBetween; 
     }
+    
+    if (filledChild) {
+        filledWidth_ = width_;
+    }
+}
+
+void ColumnWidget::setMainAxisAlignment(MainAxisAlignment alignment) {
+    mainAxisAlignment_ = alignment;
+    arrangeChildren(); // Trigger layout update
+}
+
+void ColumnWidget::setCrossAxisAlignment(CrossAxisAlignment alignment) {
+    crossAxisAlignment_ = alignment;
+    arrangeChildren(); // Trigger layout update
 }
 
 std::shared_ptr<ColumnWidget> Column(

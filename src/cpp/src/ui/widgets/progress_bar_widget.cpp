@@ -12,7 +12,6 @@ namespace Fern {
     ProgressBarWidget::ProgressBarWidget(const ProgressBarConfig& config)
         : config_(config), currentValue_(config.getCurrentValue()) {
         setPosition(config.getX(), config.getY());
-        resize(config.getWidth(), config.getHeight());
         clampValue();
     }
     
@@ -137,7 +136,9 @@ namespace Fern {
     }
     
     void ProgressBarWidget::resize(int width, int height) {
-        config_.setSize(width, height);
+        // getWidth() and getHeight() include the border, so take it off again
+        int border = 2 * config_.getStyle().getBorderWidth();
+        config_.setSize(std::max(0, width - border), std::max(0, height - border));
     }
     
     // Factory function

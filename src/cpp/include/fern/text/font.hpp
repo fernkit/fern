@@ -65,5 +65,17 @@ namespace Fern {
          *       use TextWidget instead.
          */
         void drawText(const char* text, int x, int y, int scale, uint32_t color);
+        
+        /**
+         * @brief Get the width drawText uses for a character
+         * 
+         * Characters in the bitmap font are 8 * scale pixels wide. Spaces and
+         * characters the font does not have are 4 * scale pixels wide.
+         * 
+         * @param c Character to measure (ASCII)
+         * @param scale Scaling factor
+         * @return int Width in pixels
+         */
+        int getCharWidth(char c, int scale);
     }
 }

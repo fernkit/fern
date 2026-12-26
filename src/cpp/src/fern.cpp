@@ -172,6 +172,10 @@ namespace Fern {
     void setDrawCallback(std::function<void()> callback) {
         drawCallback = callback;
     }
+    
+    bool hasDrawCallback() {
+        return drawCallback != nullptr;
+    }
 
     void setWindowResizeCallback(std::function<void(int, int)> callback) {
         windowResizeCallback = callback;

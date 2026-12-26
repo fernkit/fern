@@ -78,7 +78,7 @@ namespace Fern {
             // For placeholder, just clip it
             if (isPlaceholder) {
                 std::string clippedText = clipTextToWidth(displayText, availableWidth);
-                uint32_t textColor = 0x888888; // Gray for placeholder
+                uint32_t textColor = 0xFF888888; // Gray for placeholder
                 
                 if (style.getFontType() == FontType::TTF && Font::hasTTFFont()) {
                     Font::renderTTF(globalCanvas, clippedText, textX, textY, 
@@ -222,13 +222,7 @@ namespace Fern {
             int scale = style.getFontSize();
             
             for (char c : text) {
-                if (c == ' ') {
-                    width += 4 * scale;  // Space is 4 pixels wide
-                } else if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
-                    width += 8 * scale;  // Regular characters are 8 pixels wide
-                } else {
-                    width += 4 * scale;  // Unsupported characters are 4 pixels wide
-                }
+                width += DrawText::getCharWidth(c, scale);
             }
             return width;
         }
@@ -357,10 +351,10 @@ namespace Fern {
             return TextInputConfig(x, y, width, height)
                 .placeholder("Enter text...")
                 .style(TextInputStyle()
-                    .backgroundColor(0xFFFFFF)
-                    .borderColor(0x888888)
-                    .focusBorderColor(0x0066CC)
-                    .textColor(0x000000)
+                    .backgroundColor(0xFFFFFFFF)
+                    .borderColor(0xFF888888)
+                    .focusBorderColor(0xFF0066CC)
+                    .textColor(0xFF000000)
                     .fontSize(2)  // Good for bitmap font
                     .useBitmapFont());
         }
@@ -369,10 +363,10 @@ namespace Fern {
             return TextInputConfig(x, y, width, height)
                 .placeholder("Type here...")
                 .style(TextInputStyle()
-                    .backgroundColor(0xF8F9FA)  // Light gray
-                    .borderColor(0xDEE2E6)      // Light border
-                    .focusBorderColor(0x007BFF)  // Modern blue
-                    .textColor(0x212529)        // Dark gray text
+                    .backgroundColor(0xFFF8F9FA)  // Light gray
+                    .borderColor(0xFFDEE2E6)      // Light border
+                    .focusBorderColor(0xFF007BFF)  // Modern blue
+                    .textColor(0xFF212529)        // Dark gray text
                     .fontSize(2)
                     .borderWidth(2)
                     .padding(8)
@@ -383,10 +377,10 @@ namespace Fern {
             return TextInputConfig(x, y, width, height)
                 .placeholder("TTF Font Input...")
                 .style(TextInputStyle()
-                    .backgroundColor(0xFFFFFF)
-                    .borderColor(0x666666)
-                    .focusBorderColor(0x0066CC)
-                    .textColor(0x000000)
+                    .backgroundColor(0xFFFFFFFF)
+                    .borderColor(0xFF666666)
+                    .focusBorderColor(0xFF0066CC)
+                    .textColor(0xFF000000)
                     .fontSize(24)  // TTF needs larger sizes
                     .borderWidth(2)
                     .padding(8)
@@ -409,14 +403,7 @@ namespace Fern {
         int scale = style.getFontSize();
         
         for (char c : text) {
-            int charWidth;
-            if (c == ' ') {
-                charWidth = 4 * scale;
-            } else if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
-                charWidth = 8 * scale;
-            } else {
-                charWidth = 4 * scale;
-            }
+            int charWidth = DrawText::getCharWidth(c, scale);
             
             if (currentWidth + charWidth > maxWidth) {
                 break;
@@ -504,16 +491,7 @@ namespace Fern {
     }
     
     int TextInputWidget::getCharWidth(char c) const {
-        const auto& style = config_.getStyle();
-        int scale = style.getFontSize();
-        
-        if (c == ' ') {
-            return 4 * scale;
-        } else if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
-            return 8 * scale;
-        } else {
-            return 4 * scale;
-        }
+        return DrawText::getCharWidth(c, config_.getStyle().getFontSize());
     }
 }
 

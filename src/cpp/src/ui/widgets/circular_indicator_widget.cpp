@@ -13,7 +13,6 @@ namespace Fern {
     CircularIndicatorWidget::CircularIndicatorWidget(const CircularIndicatorConfig& config)
         : config_(config), currentValue_(config.getCurrentValue()) {
         setPosition(config.getX(), config.getY());
-        resize(config.getRadius() * 2, config.getRadius() * 2);
         clampValue();
     }
     
@@ -160,9 +159,10 @@ namespace Fern {
     }
     
     void CircularIndicatorWidget::resize(int width, int height) {
-        // For circular widgets, use the smaller dimension as radius
-        int newRadius = std::min(width, height) / 2;
-        config_.setRadius(newRadius);
+        // For circular widgets, use the smaller dimension as radius.
+        // getWidth() and getHeight() include the border, so take it off again
+        int newRadius = std::min(width, height) / 2 - config_.getStyle().getBorderWidth();
+        config_.setRadius(std::max(0, newRadius));
     }
     
     // Factory function
